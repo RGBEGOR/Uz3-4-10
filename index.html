@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Создание системы управления советской власти в Туркестанском крае</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); line-height:1.55; }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 2s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Выделение целого предложения (hover-подсказка) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    /* Popover (одно на весь сайт) */
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(380px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Компактный мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 84px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .mini-timeline .tl-year{
+      font-weight:800;
+      color:#fff;
+      font-size:14px;
+      letter-spacing:.3px;
+      opacity:.95;
+    }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      margin-top:3px;
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+      position:relative;
+    }
+    .mini-timeline .tl-dot::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:12px;
+      transform:translateX(-50%);
+      width:2px;
+      height:calc(100% + 12px);
+      background:linear-gradient(to bottom, rgba(212,175,55,.55), rgba(212,175,55,0));
+      opacity:.7;
+    }
+    .mini-timeline .tl-row:last-child .tl-dot::after{ display:none; }
+    .mini-timeline .tl-text{
+      color:rgba(234,240,248,.92);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    footer{
+      position:relative;
+      padding:14px 14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 76px 14px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>3.4 Установление советской системы управления в Туркестанском крае</h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Курс Москвы на «советскую автономию»</h2>
+      <p>
+        <span class="mark" data-title="Ключевая идея">
+          Советское правительство стремилось закрепить «советскую автономию» на окраинах бывшей империи, включая Туркестан.
+        </span>
+        Для этого из Москвы направлялись партийные и советские работники.
+      </p>
+      <p>
+        Разгром Туркестанской автономии усилил внимание центра к краю: чрезвычайным комиссаром по Средней Азии был назначен
+        Пётр Кобозев и направлен в Ташкент.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Ташкент и советская власть" title="Ташкент и советская власть">
+        <div class="caption">Ташкент — ключевой центр формирования советской системы управления</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Положение 30 апреля 1918 года и образование Туркестанской АССР</h2>
+      <p>
+        30 апреля 1918 года было принято
+        <span class="mark" data-title="Документ">
+          «Положение о Туркестанской Советской Республике Российской Советской Федерации (РСФСР)».
+        </span>
+        В документе определялись основы государственного строя, территория, структура и функции высших органов власти.
+      </p>
+      <p>
+        Согласно положению, в состав Туркестанской Советской Республики входил весь Туркестан
+        в его географических границах, за исключением Хивы и Бухары.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Образование Туркестанской АССР" title="Образование Туркестанской АССР">
+        <div class="caption">1918: оформление автономной советской республики в составе РСФСР</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Высшие органы власти в Туркестане</h2>
+      <p>
+        Были созданы Туркестанский Центральный Исполнительный Комитет и Туркестанский Совет народных комиссаров.
+      </p>
+      <p>
+        <span class="mark" data-title="Формула подчинения">
+          Республика управлялась «автономно», но координировала действия с центральным правительством Советской Федерации.
+        </span>
+        Это означало реальную зависимость от решений центра.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Органы власти" title="Органы власти">
+        <div class="caption">Система советских органов: законодательная и исполнительная власть</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Туркестанская комиссия (Турккомиссия)</h2>
+      <p>
+        Москва создала особый орган контроля — Туркестанскую комиссию.
+        Важные общественно-политические, экономические и культурные вопросы Туркестанской АССР
+        решались только с её согласия.
+      </p>
+      <p>
+        <span class="mark" data-title="Смысл">
+          Турккомиссия стала механизмом централизованного управления и ограничением самостоятельности автономии.
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Турккомиссия" title="Турккомиссия">
+        <div class="caption">Турккомиссия — ключевой инструмент контроля Москвы над регионом</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Политика «военного коммунизма» (1918–1920)</h2>
+      <p>
+        Период 1918–1920 гг. называют «военным коммунизмом».
+        Его черты: жёсткая централизация промышленности, продовольственная развёрстка,
+        контроль распределения, ликвидация рынка и переход к натуральному обмену,
+        милитаризация труда.
+      </p>
+      <p>
+        <span class="mark" data-title="Коротко">
+          Государство подчиняло экономику военным и мобилизационным задачам, ограничивая частную инициативу.
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K5.png" alt="Военный коммунизм" title="Военный коммунизм">
+        <div class="caption">1918–1920: централизация, развёрстка, контроль распределения</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Последствия политики военного коммунизма в Туркестане</h2>
+      <p>
+        Вывоз продовольствия из Туркестана в Центр увеличивался; в 1920 году он вырос в несколько раз.
+        Это нанесло ущерб сельскому хозяйству, не ориентированному на производство зерна.
+      </p>
+      <p>
+        Национализировались заводы, фабрики, банки, железнодорожный транспорт и типографии.
+        Рыночные отношения были ликвидированы, владельцев собственности объявляли «тунеядцами»
+        и ограничивали в правах.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K6.png" alt="Последствия" title="Последствия">
+        <div class="caption">Экономический кризис и усиление контроля над хозяйством</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>НЭП: отказ от военно-коммунистических методов</h2>
+      <p>
+        К весне 1921 года начались коренные преобразования.
+        Основой новой экономической политики (НЭП) стал отказ от методов военного коммунизма,
+        предоставление некоторой свободы производителю, прежде всего дехканам.
+      </p>
+      <p>
+        <span class="mark" data-title="Суть НЭПа">
+          НЭП — попытка стабилизировать хозяйство через частичный возврат экономических стимулов и более гибкое управление.
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K7.png" alt="НЭП" title="НЭП">
+        <div class="caption">1921: переход к НЭП как ответ на кризис военно-коммунистической политики</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Земельно-водная реформа и ликвидация частной собственности</h2>
+      <p>
+        Советская власть проводила земельно-водную реформу: ликвидация крупных владений,
+        борьба с кулацким хозяйством, распределение земли среди безземельных и малоземельных дехкан,
+        а также перевод части кочевого населения к оседлости.
+      </p>
+      <p>
+        В фонд землеустройства поступило 1 722 626 десятин земли, однако местному населению
+        для посевов и пастбищ было выделено около 600 000 десятин.
+        В ходе реформ изымались и вакуфные земли.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K8.png" alt="Земельно-водная реформа" title="Земельно-водная реформа">
+        <div class="caption">1921–1922: начало реформ и перераспределение земельных ресурсов</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Таймлайн</h2>
+
+      <div class="mini-timeline" aria-label="Мини-таймлайн ключевых событий">
+        <div class="tl-row">
+          <div class="tl-year">30.04.1918</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Положение:</strong> правовая основа советской республики в Туркестане (в составе РСФСР).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1918</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Туркестанская АССР:</strong> создание органов власти (ЦИК и СНК).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1918–1920</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Военный коммунизм:</strong> национализация, развёрстка, ликвидация рынка.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1921</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>НЭП:</strong> отход от военно-коммунистических методов управления хозяйством.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1921–1922</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Реформа:</strong> земельно-водные преобразования и изъятие крупных владений.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Popover для выделенных предложений -->
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Контроль</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное предложение — подсказка появится. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT Образовательный контент с поддержкой ИИ — Установление советской системы управления в Туркестанском крае
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const FIXED_DESC = "Эти факты удобно повторять перед контрольной: даты, органы власти, политика и последствия.";
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        const desiredX = r.left + Math.min(r.width, 120) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        tpTitle.textContent = el.getAttribute('data-title') || "Важно";
+        tpBadge.textContent = "Контроль";
+        tpDesc.textContent  = FIXED_DESC;
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
